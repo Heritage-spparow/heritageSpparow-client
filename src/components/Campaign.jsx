@@ -1,59 +1,117 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import hero from "../assets/craft/DSC_7360.jpg";
+import { campaignAPI } from "../services/api";
+import CampaignMasonry from "./CampaignMasonry";
 import SEO from "./SEO";
 
-export default function ShringarCampaign() {
+export default function CampaignPage() {
   const navigate = useNavigate();
+  const [campaigns, setCampaigns] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-  return ( 
-    <main
-      className="bg-[#f9f6ef] p-4 flex  text-[#6f6d45]"
-      style={{ fontFamily: "'D-DIN', sans-serif" }}
-    >
+  useEffect(() => {
+    let mounted = true;
+
+    campaignAPI.getAll()
+      .then(({ data }) => {
+        if (mounted) setCampaigns(data?.campaigns || []);
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        console.error("Campaign load error:", err);
+        setError("Campaigns are unavailable right now. Please try again shortly.");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => { mounted = false; };
+  }, [retryCount]);
+
+  const galleryImages = campaigns.flatMap((campaign) =>
+    (campaign.images || []).map((image, index) => ({
+      ...image,
+      campaignId: campaign._id,
+      campaignName: campaign.campaignName,
+      imageIndex: index,
+    }))
+  );
+  const campaignsWithCover = campaigns.filter((campaign) => campaign.images?.[0]?.url);
+
+  return (
+    <main className="campaign-page-texture min-h-[calc(100vh-3.5rem)] pb-20 pt-12 text-[#737144] sm:pt-14">
       <SEO
-        title="Shringar Campaign | Heritage Sparrow"
-        description="Discover Shringar, a Heritage Sparrow campaign about preparation, adornment, and the quiet moment before celebration."
+        title="Campaigns | Heritage Sparrow"
+        description="Explore the stories and image collections behind Heritage Sparrow campaigns."
         canonicalPath="/campaign"
       />
-      {/* HERO */}
-      <section className="min-h-screen flex items-center px-6 md:px-16 lg:px-24">
-        <div className="grid md:grid-cols-2 gap-16 items-center">
-          {/* TEXT */}
-          <div className="flex flex-col md:block items-center md:items-start justify-center md:justify-start">
-            <p className="text-[11px] flex md:block items-center md:items-start justify-center md:justify-start tracking-[0.4em] uppercase opacity-60">
-              Heritage Sparrow Presents
-            </p>
 
-            <h1 className="mt-6 flex md:block items-center md:items-start justify-center md:justify-start text-4xl md:text-5xl lg:text-[3.4rem] font-light uppercase tracking-[0.18em] leading-tight">
-              Shringar
-            </h1>
+      <h1 className="mb-12 px-4 text-xl font-normal uppercase tracking-[0.04em] text-[#737144] sm:px-6">
+        Campaigns
+      </h1>
 
-            <p className="mt-8 max-w-md flex md:block flex-col items-center md:items-start justify-center md:justify-start text-sm md:text-base leading-7 opacity-80">
-              Before the mirror , Before the moment.
-              <br />
-              <p> ~ There is Shringar.</p>
-                             
-            </p>
-
-            <button
-              onClick={() => navigate("/campaigns/shringar-album")}
-              className="mt-12 inline-block border flex md:block items-center md:items-start justify-center md:justify-start border-[#6f6d45] px-10 py-4 text-xs tracking-[0.35em] uppercase hover:bg-[#6f6d45] hover:text-[#f9f6ef] transition"
-            >
-              Enter the Album
-            </button>
-          </div>
-
-          {/* IMAGE */}
-          <div className="aspect-[3/4] overflow-hidden">
-            <img
-              src={hero}
-              alt="Shringar Campaign"
-              className="w-full h-full object-cover"
-            />
-          </div>
+      {loading ? (
+        <div className="flex min-h-72 items-center justify-center gap-3 text-sm text-[#737144]" role="status">
+          <LoaderCircle className="h-5 w-5 animate-spin" /> Loading campaigns
         </div>
-      </section>
+      ) : error ? (
+        <div className="mx-4 border-y border-[#737144]/20 px-6 py-14 text-center sm:mx-6">
+          <p className="text-sm">{error}</p>
+          <button
+            type="button"
+            onClick={() => { setError(""); setLoading(true); setRetryCount((count) => count + 1); }}
+            className="mt-5 border-b border-[#737144] pb-1 text-xs uppercase tracking-[0.2em]"
+          >
+            Retry
+          </button>
+        </div>
+      ) : galleryImages.length === 0 ? (
+        <div className="px-4 py-14 text-sm text-[#737144]/80 sm:px-6">No campaigns to show yet.</div>
+      ) : (
+        <>
+          <section aria-label="Campaigns" className="space-y-16 md:hidden">
+            {campaignsWithCover.map((campaign, index) => (
+              <article key={campaign._id} className="mx-auto w-[90%]">
+                <h2 className="mb-4 text-xl font-normal uppercase tracking-[0.02em] text-[#24231f]">
+                  {campaign.campaignName}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/campaigns/${campaign._id}`)}
+                  aria-label={`View ${campaign.campaignName} campaign`}
+                  className="block w-full overflow-hidden bg-[#e8e4d4]"
+                >
+                  <img
+                    src={campaign.images[0].url}
+                    alt={campaign.campaignName}
+                    loading={index < 2 ? "eager" : "lazy"}
+                    className="block h-auto w-full object-contain"
+                  />
+                </button>
+              </article>
+            ))}
+          </section>
+
+          <section aria-label="Campaign image gallery" className="hidden md:block">
+            {campaigns.filter((campaign) => campaign.images?.length).map((campaign) => (
+              <div key={campaign._id} className="mb-24 last:mb-0">
+                <CampaignMasonry
+                  images={campaign.images.map((image, imageIndex) => ({
+                    ...image,
+                    campaignId: campaign._id,
+                    campaignName: campaign.campaignName,
+                    imageIndex,
+                  }))}
+                  onImageClick={() => navigate(`/campaigns/${campaign._id}`)}
+                />
+              </div>
+            ))}
+          </section>
+        </>
+      )}
     </main>
   );
 }

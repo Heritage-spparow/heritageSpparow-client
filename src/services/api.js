@@ -129,4 +129,8 @@ export const landingAPI = {
   update: (data) => api.post("/landing", data),
 };
 
+export const campaignAPI = {
+  getAll: () => api.get("/campaigns"),
+};
+
 export default api;

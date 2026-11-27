@@ -9,7 +9,7 @@ import SEO from "./SEO";
 /* ---------------- THEME ---------------- */
 const BRAND_COLOR = "#737144";
 const BG_COLOR = "#f9f6ef";
-const DIN_STYLE = {
+const DIN_STYLE = { 
   fontFamily:
     "'D-DIN', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
   fontWeight: 400,

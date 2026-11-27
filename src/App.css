@@ -129,3 +129,11 @@ input{
 .toast-in {
   animation: toast-in 0.25s ease-out;
 }
+
+.campaign-page-texture {
+  background-color: #f9f6ef;
+  background-image: url('/campaignPage.png');
+  background-position: center top;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+}

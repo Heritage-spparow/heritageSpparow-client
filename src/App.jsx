@@ -90,7 +90,7 @@ function AppContent() {
           <Route path="/about" element={<About />} />
           <Route path="/craft" element={<CraftPage />} />
           <Route path="/campaign" element={<CampaignPage />} />
-          <Route path="/campaigns/shringar-album" element={<ShringarAlbum />} />
+          <Route path="/campaigns/:campaignId" element={<ShringarAlbum />} />
           <Route path="/order/:orderId" element={<OrderDetail />} />
           <Route
             path="/auth/google/callback"

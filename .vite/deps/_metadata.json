@@ -1,0 +1,15 @@
+{
+  "hash": "e509d0af",
+  "configHash": "dfc188a5",
+  "lockfileHash": "a157e466",
+  "browserHash": "0b511e14",
+  "optimized": {
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "6fda1565",
+      "needsInterop": true
+    }
+  },
+  "chunks": {}
+}
